@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Appointment Booking (Ollama)</title>
+</head>
+<body>
+    <h2>AI Voice Appointment Agent (Ollama)</h2>
+
+    <button onclick="startCall()">í¾¤ Call AI Assistant</button>
+
+    <p id="status"></p>
+
+    <script>
+        let recognition;
+        let synth = window.speechSynthesis;
+
+        function startCall() {
+            document.getElementById("status").innerText = "Listening...";
+
+            recognition = new webkitSpeechRecognition();
+            recognition.lang = "en-IN";
+
+            recognition.onresult = function(event) {
+                let userText = event.results[0][0].transcript;
+
+                fetch("/ai", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({text: userText})
+                })
+                .then(r => r.json())
+                .then(data => speak(data.reply));
+            };
+
+            recognition.start();
+        }
+
+        function speak(text) {
+            let msg = new SpeechSynthesisUtterance(text);
+            msg.lang = "en-IN";
+            speechSynthesis.speak(msg);
+        }
+    </script>
+</body>
+</html>
+
